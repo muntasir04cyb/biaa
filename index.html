@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ড্যাশবোর্ড ও পোর্টাল</title>
+    
+    <!-- Google Fonts: Hind Siliguri (Body) & Noto Serif Bengali (Headings) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS v4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Lovable Style Guide Matrix (Custom CSS Properties) -->
+    <style type="text/css">
+        :root {
+            /* Lovable Theme System (OKLCH Based Palette) */
+            --background: oklch(0.99 0.01 240);
+            --foreground: oklch(0.15 0.02 240);
+            --card: oklch(1 0 0);
+            --card-foreground: oklch(0.15 0.02 240);
+            --border: oklch(0.92 0.01 240);
+            
+            /* Primary Colors - Deep Professional Blue */
+            --primary: oklch(0.25 0.07 240);          
+            --primary-soft: oklch(0.94 0.02 240);     
+            --primary-foreground: oklch(0.99 0.01 240);
+            
+            /* Accent Colors - Premium Vibrant Orange */
+            --accent: oklch(0.65 0.22 35);            
+            --accent-soft: oklch(0.96 0.04 35);
+            --accent-foreground: oklch(0.99 0.01 240);
+
+            /* Shadows Mapping */
+            --shadow-soft: 0 4px 20px -2px rgba(10, 37, 64, 0.05);
+            --shadow-card: 0 12px 30px -4px rgba(10, 37, 64, 0.08);
+        }
+
+        /* Global Typography Rules */
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            scroll-behavior: smooth;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Noto Serif Bengali', serif;
+        }
+
+        /* Custom UI Connectors */
+        .bg-card { background-color: var(--card); }
+        .border-border { border-color: var(--border); }
+        .bg-primary { background-color: var(--primary); }
+        .bg-primary-soft { background-color: var(--primary-soft); }
+        .text-primary { color: var(--primary); }
+        .text-primary-foreground { color: var(--primary-foreground); }
+        .bg-accent { background-color: var(--accent); }
+        .text-accent { color: var(--accent); }
+        .text-accent-foreground { color: var(--accent-foreground); }
+        .shadow-soft { box-shadow: var(--shadow-soft); }
+        .shadow-card { box-shadow: var(--shadow-card); }
+        
+        /* Smooth Keyframe Animations */
+        @keyframes floatUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-float-up { animation: floatUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+
+    <!-- React Development Environment Core Packages -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Dynamic Icon Kit -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="antialiased selection:bg-accent/20">
+
+    <div id="root"></div>
+
+    <!-- React Architecture Script Deployment Area -->
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Custom Abstract Section Element
+        function Section({ id, children, tinted = false }) {
+            return (
+                <section id={id} class={`py-16 md:py-24 px-4 max-w-7xl mx-auto ${tinted ? 'bg-primary-soft/40 rounded-3xl my-8' : ''}`}>
+                    {children}
+                </section>
+            );
+        }
+
+        // Shared Standard Title Wrapper Component
+        function SectionHeader({ eyebrow, title, description }) {
+            return (
+                <div class="mb-12 md:mb-16 max-w-3xl animate-float-up">
+                    {eyebrow && <span class="inline-block px-3 py-1 bg-accent-soft text-accent text-xs font-bold tracking-wider uppercase rounded-full mb-3">{eyebrow}</span>}
+                    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight text-primary">{title}</h2>
+                    {description && <p class="mt-4 text-base md:text-lg text-foreground/75 leading-relaxed">{description}</p>}
+                </div>
+            );
+        }
+
+        /* ---------------- NAVBAR COMPONENT ---------------- */
+        function Navbar() {
+            const [isOpen, setIsOpen] = useState(false);
+            const links = [
+                { name: "হোম", hash: "#home" },
+                { name: "বৈশিষ্ট্য", hash: "#features" },
+                { name: "নোটিশ", hash: "#notices" },
+                { name: "এলামনাই", hash: "#alumni" },
+                { name: "নির্বাচন", hash: "#election" },
+                { name: "গ্যালারি", hash: "#gallery" },
+                { name: "যোগাযোগ", hash: "#contact" },
+                { name: "ব্লাড ব্যাংক", href: "Bloodbank.html" }
+            ];
+
+            return (
+                <nav class="fixed top-0 inset-x-0 bg-card/80 backdrop-blur-md z-50 border-b border-border shadow-soft">
+                    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+                        <div class="flex items-center gap-2 cursor-pointer"> 
+                               <div class="flex items-center gap-2 cursor-pointer">
+                                   <img src="image.png" alt="Biaa Logo" class="h-9 w-auto object-contain" />
+                                    <span class="font-display font-bold text-lg text-primary tracking-tight">ব্যাংকিং এন্ড ইন্স্যুরেন্স এলামনাই এসোসিয়েশন</span>
+                                </div>
+                            
+                        </div>
+                        <div class="hidden md:flex items-center gap-8">
+                            {links.map((link) => (
+                                <a key={link.name} href={link.href || link.hash} class="text-sm font-medium text-foreground/80 hover:text-primary transition-colors">{link.name}</a>
+                            ))}
+                        </div>
+                        <button onClick={() => setIsOpen(!isOpen)} class="md:hidden p-1 text-primary cursor-pointer">
+                            <i data-lucide={isOpen ? "x" : "menu"} class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                    {isOpen && (
+                        <div class="md:hidden bg-card border-b border-border px-4 py-4 flex flex-col gap-3 animate-float-up">
+                            {links.map((link) => (
+                                <a key={link.name} href={link.href || link.hash} onClick={() => setIsOpen(false)} class="text-sm font-medium text-foreground/80 py-1">{link.name}</a>
+                            ))}
+                        </div>
+                    )}
+                </nav>
+            );
+        }
+
+        /* ---------------- HERO SECTION ---------------- */
+        function Hero() {
+            return (
+                <section id="home" class="pt-32 pb-16 md:pt-40 md:pb-24 px-4 max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="space-y-6 animate-float-up">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-primary-soft text-primary text-xs font-bold rounded-full">
+                            <span class="w-1.5 h-1.5 bg-accent rounded-full animate-pulse"></span> সংস্করণ ২০২৬ লাইভ
+                        </span>
+                        <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15]">ভ্রাত্বিত্বের বন্ধনে <br/><span class="text-accent">একতাবদ্ধ</span> আমাদের ব্যাংকিং</h1>
+                        <p class="text-base md:text-lg text-foreground/85 leading-relaxed max-w-xl">সদস্যদের সহজ ডাটাবেজ, স্বচ্ছ নির্বাচনী প্রক্রিয়া, রিয়েল-টাইম নোটিশ বোর্ড এবং আধুনিক পেমেন্ট গেটওয়ে নিয়ে আমাদের সমন্বিত ডিজিটাল প্ল্যাটফর্ম।</p>
+                        <div class="pt-2 flex flex-wrap gap-4">
+                            <a href="#features" class="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-full text-sm shadow-card transition-transform hover:scale-[1.01] inline-flex items-center gap-2">শুরু করুন <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                            <a href="#notices" class="border border-border bg-card text-foreground font-semibold px-6 py-3 rounded-full text-sm shadow-soft transition-colors hover:bg-primary-soft/30 inline-flex items-center gap-2">নোটিশ বোর্ড <i data-lucide="bell" class="w-4 h-4 text-accent"></i></a>
+                        </div>
+                    </div>
+                    <div class="relative lg:h-[450px] bg-gradient-to-tr from-primary/10 to-accent/10 rounded-3xl border border-border overflow-hidden grid place-items-center shadow-card p-8">
+                        <div class="absolute inset-0 bg-linear-to-b from-transparent to-background/50"></div>
+                        <div class="z-10 bg-card p-6 rounded-2xl border border-border shadow-card max-w-sm text-center space-y-4 transform -rotate-2 hover:rotate-0 transition-transform duration-500">
+                            <div class="w-12 h-12 rounded-xl bg-accent-soft text-accent grid place-items-center mx-auto"><i data-lucide="shield-check" class="w-6 h-6"></i></div>
+                            <h3 class="font-bold text-primary text-lg">১০০% সুরক্ষিত ডেটা ম্যাট্রিক্স</h3>
+                            <p class="text-xs text-foreground/75 leading-relaxed">অত্যাধুনিক ক্রিপ্টোগ্রাফি সিকিউরিটির মাধ্যমে আপনার ব্যক্তিগত তথ্য ও ভোট চিরকাল থাকবে সম্পূর্ণ নিরাপদ।</p>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        /* ---------------- FEATURES SECTION ---------------- */
+        function Features() {
+            const list = [
+                { icon: "users", title: "স্মার্ট মেম্বার ডিরেক্টরি", desc: "ফিল্টারিং এবং উন্নত সার্চ ইঞ্জিনের মাধ্যমে খুব সহজেই যেকোনো মেম্বারের তথ্য খুঁজে বের করুন।" },
+                { icon: "credit-card", title: "স্বয়ংক্রিয় পেমেন্ট", desc: "বিকাশ, রকেট, কিংবা কার্ডের মাধ্যমে বার্ষিক চাঁদা ও অনুদান পরিশোধ করুন সেকেন্ডেই।" },
+                { icon: "vote", title: "অনলাইন ব্যালট", desc: "যেকোনো প্রান্ত থেকে সম্পূর্ণ নিরাপদ ও জালিয়াতিহীন উপায়ে আপনার মূল্যবান ভোটাধিকার প্রয়োগের সুবিধা।" },
+                { icon: "megaphone", title: "স্মার্ট পুশ নোটিশ", desc: "জরুরি নোটিশ, উৎসবের বার্তা ও ইভেন্টের আমন্ত্রণ সরাসরি এসএমএস ও ইমেইলের মাধ্যমে পান।" },
+                { icon: "activity", title: "রিয়েল-টাইম অডিট", desc: "সমিতির আয়-ব্যয়ের হিসাব ও ফান্ড ব্যালেন্সের নিখুঁত লাইভ স্টেটমেন্ট ট্রান্সপারেন্সি ট্র্যাক।" },
+                { icon: "award", title: "আজীবন মেম্বারশিপ", desc: "বিশেষ মেম্বার ক্যাটাগরি এবং কাস্টম প্রোফাইল ব্যাজসহ প্রিমিয়াম সদস্যতার অনন্য এক্সপেরিয়েন্স।" }
+            ];
+
+            return (
+                <Section id="features" tinted={true}>
+                    <SectionHeader eyebrow="স্মার্ট সার্ভিসেস" title="আমাদের আধুনিক ডিজিটাল ফিচারসমূহ" description="সমিতির কাজ পরিচালনা সহজ ও নিখুঁত করতে আমরা নিয়ে এসেছি সেরা টেকনোলজি সমাধান।" />
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {list.map((f, i) => (
+                            <div key={i} class="bg-card border border-border rounded-2xl p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card group">
+                                <div class="w-11 h-11 bg-primary-soft text-primary rounded-xl grid place-items-center transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+                                    <i data-lucide={f.icon} class="w-5 h-5"></i>
+                                </div>
+                                <h3 class="mt-4 font-bold text-primary text-base group-hover:text-accent transition-colors">{f.title}</h3>
+                                <p class="mt-2 text-xs text-foreground/80 leading-relaxed">{f.desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                </Section>
+            );
+        }
+
+
+
+        /* ---------------- NOTICES/EVENTS SECTION ---------------- */
+        function Notices() {
+            const notices = [
+                { tag: "জরুরি", title: "বার্ষিক সাধারণ সভা (AGM) ২০২৬ এর সময়সূচি পরিবর্তন", date: "১২ জুন, ২০ nail", active: true },
+                { tag: "নির্বাচন", title: "চূড়ান্ত ভোটার তালিকা হালনাগাদ ও আপত্তি জমাদান প্রসঙ্গে", date: "১০ জুন, ২০২৬", active: false },
+                { tag: "অনুদান", title: "বন্যা দুর্গতদের সাহায্যার্থে গঠিত জরুরি ফান্ডে অনুদান প্রদানের আহ্বান", date: "০৫ জুন, ২০২৬", active: false }
+            ];
+
+            return (
+                <Section id="notices">
+                    <SectionHeader eyebrow="নোটিশ বোর্ড" title="সর্বশেষ ঘোষণা ও ইভেন্টস" description="সমিতির সকল কার্যক্রম, সাধারণ সভা ও জরুরি নোটিশের সাথে সবসময় আপডেটেড থাকুন।" />
+                    <div class="grid lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2 space-y-4">
+                            {notices.map((n, i) => (
+                                <div key={i} class={`border rounded-2xl p-5 bg-card flex gap-4 items-start shadow-soft transition-all hover:border-primary/20 ${n.active ? 'ring-2 ring-accent/10 border-accent/30' : 'border-border'}`}>
+                                    <div class={`px-2.5 py-1 rounded-md text-[10px] font-bold shrink-0 ${n.tag === 'জরুরি' ? 'bg-red-50 text-red-600' : 'bg-accent-soft text-accent'}`}>{n.tag}</div>
+                                    <div class="space-y-1 min-w-0 flex-1">
+                                        <h3 class="font-bold text-primary text-sm md:text-base cursor-pointer hover:text-accent line-clamp-2">{n.title}</h3>
+                                        <div class="text-xs text-foreground/60 inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> {n.date}</div>
+                                    </div>
+                                    <button class="p-1 text-foreground/40 hover:text-primary shrink-0 cursor-pointer"><i data-lucide="download" class="w-4 h-4"></i></button>
+                                </div>
+                            ))}
+                        </div>
+                        <div class="bg-primary text-primary-foreground rounded-2xl p-6 shadow-card space-y-4 flex flex-col justify-between">
+                            <div class="space-y-3">
+                                <div class="w-10 h-10 bg-primary-foreground/10 rounded-xl grid place-items-center"><i data-lucide="help-circle" class="w-5 h-5 text-accent"></i></div>
+                                <h3 class="font-display font-bold text-lg">আপনার কি কোনো প্রশ্ন আছে?</h3>
+                                <p class="text-xs text-primary-foreground/80 leading-relaxed">নোটিশ বা সমিতির কোনো সিদ্ধান্ত বুঝতে সমস্যা হলে সরাসরি আমাদের হেল্পডেস্কে টিকিট ওপেন করুন।</p>
+                            </div>
+                            <a href="#contact" class="bg-accent text-accent-foreground font-semibold py-2.5 px-4 rounded-xl text-xs text-center shadow-md transition-transform hover:scale-[1.01]">জিজ্ঞাসা পাঠান</a>
+                        </div>
+                    </div>
+                </Section>
+            );
+        }
+        
+        
+        /* ---------------- ALUMNI SECTION ---------------- */
+function Alumni() {
+    const [activeTab, setActiveTab] = useState("all");
+
+    const categories = [
+        { id: "all", label: "সবাই" },
+        { id: "ca", label: "চার্টার্ড অ্যাকাউন্ট্যান্ট (CA)" },
+        { id: "business", label: "ব্যবসায়ী" },
+        { id: "job", label: "চাকুরিজীবী (সরকারি/বেসরকারি)" },
+        { id: "teacher", label: "শিক্ষক" }
+    ];
+
+    const alumniList = [
+        { name: "আরিফুর রহমান, FCA", title: "পার্টনার, রহমান অ্যান্ড কোং", cat: "ca", batch: "ব্যাচ '১০", ImageNum: "০১" },
+        { name: "নাসরিন সুলতানা", title: "ব্যবস্থাপনা পরিচালক, গ্রীন টেক", cat: "business", batch: "ব্যাচ '১২", ImageNum: "০২" },
+        { name: "মাহমুদুল হাসান", title: "যুগ্ম সচিব, গণপ্রজাতন্ত্রী বাংলাদেশ সরকার", cat: "job", batch: "ব্যাচ '০৮", ImageNum: "০৩" },
+        { name: "ড. ফাহমিদা আক্তার", title: "সহকারী অধ্যাপক, ঢাকা বিশ্ববিদ্যালয়", cat: "teacher", batch: "ব্যাচ '০৫", ImageNum: "০৪" }
+    ];
+
+    const filteredAlumni = activeTab === "all" 
+        ? alumniList 
+        : alumniList.filter(item => item.cat === activeTab);
+
+    return (
+        <Section id="alumni" tinted={true}>
+            <SectionHeader 
+                eyebrow="আমাদের গর্ব" 
+                title="সফল এলামনাই নেটওয়ার্ক" 
+                description="আমাদের সমিতি থেকে সফলভাবে ক্যারিয়ার গড়ে যারা দেশ-বিদেশে বিভিন্ন পেশায় নেতৃত্ব দিচ্ছেন, তাদের একাংশ।" 
+            />
+
+            {/* পেশাভিত্তিক ফিল্টার ট্যাব */}
+            <div class="flex flex-wrap gap-2 mb-8 pb-2 border-b border-border/60">
+                {categories.map((cat) => (
+                    <button
+                        key={cat.id}
+                        onClick={() => setActiveTab(cat.id)}
+                        class={`px-4 py-2 text-xs md:text-sm font-semibold rounded-full cursor-pointer transition-all ${
+                            activeTab === cat.id 
+                                ? 'bg-primary text-primary-foreground shadow-sm' 
+                                : 'bg-card border border-border text-foreground/80 hover:bg-primary-soft'
+                        }`}
+                    >
+                        {cat.label}
+                    </button>
+                ))}
+            </div>
+
+            {/* এলামনাই কার্ড গ্রিড */}
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {filteredAlumni.map((member, i) => (
+                    <div key={i} class="bg-card border border-border rounded-2xl p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card flex flex-col justify-between group">
+                        <div>
+                            {/* অ্যাভাটার/ছবি প্লেসহোল্ডার */}
+                            <div class="aspect-square w-full rounded-xl bg-gradient-to-br from-primary/5 to-accent/5 border border-border grid place-items-center text-primary/40 font-display text-2xl font-bold mb-4 relative overflow-hidden">
+                                <i data-lucide="user" class="w-10 h-10 text-primary/30 group-hover:scale-110 transition-transform duration-300"></i>
+                                <span class="absolute bottom-2 right-3 text-xs opacity-40">সদস্য {member.ImageNum}</span>
+                            </div>
+                            
+                            <h3 class="font-bold text-primary text-base leading-snug">{member.name}</h3>
+                            <p class="text-xs font-semibold text-accent mt-0.5">{member.batch}</p>
+                            <p class="mt-2 text-xs text-foreground/75 leading-relaxed">{member.title}</p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-[11px] text-foreground/50">
+                            <span class="inline-flex items-center gap-1">
+                                <i data-lucide="briefcase" class="w-3 h-3 text-primary/60"></i>
+                                {categories.find(c => c.id === member.cat)?.label.split(" ")[0]}
+                            </span>
+                            <button class="text-primary hover:text-accent font-semibold inline-flex items-center gap-0.5 cursor-pointer">
+                                প্রোফাইল <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    </div>
+                ))}
+                
+                {filteredAlumni.length === 0 && (
+                    <div class="col-span-full py-12 text-center text-sm text-foreground/50">
+                        এই ক্যাটাগরিতে এই মুহূর্তে কোনো প্রোফাইল এভেলেবেল নেই।
+                    </div>
+                )}
+            </div>
+        </Section>
+    );
+}
+
+        /* ---------------- ELECTION SECTION ---------------- */
+        function Election() {
+            const candidates = [
+                { name: "মোঃ আমিনুল হক", post: "সভাপতি পদপ্রার্থী", symbol: "নৌকা" },
+                { name: "ফারহানা ইসলাম", post: "সাধারণ সম্পাদক পদপ্রার্থী", symbol: "বই" },
+                { name: "শাহরিয়ার কবির", post: "কোষাধ্যক্ষ পদপ্রার্থী", symbol: "তারা" },
+            ];
+            
+            const schedule = [
+                { date: "১০ এপ্রিল", event: "মনোনয়নপত্র জমা" },
+                { date: "১৫ এপ্রিল", event: "প্রার্থী তালিকা প্রকাশ" },
+                { date: "২৫ এপ্রিল", event: "নির্বাচন অনুষ্ঠান" },
+                { date: "২৬ এপ্রিল", event: "ফলাফল ঘোষণা" },
+            ];
+
+            return (
+                <Section id="election">
+                    <SectionHeader eyebrow="নির্বাচন ২০২৬" title="স্বচ্ছ ও অংশগ্রহণমূলক নির্বাচন" description="আপনার vote, আপনার নেতৃত্ব নির্বাচন।" />
+                    <div class="grid gap-8 lg:grid-cols-3">
+                        <div class="lg:col-span-2 grid gap-5 sm:grid-cols-3">
+                            {candidates.map((c, i) => (
+                                <div key={i} class="rounded-2xl border border-border bg-card p-5 text-center shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card">
+                                    <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-primary-soft text-primary">
+                                        <i data-lucide="vote" class="w-6 h-6"></i>
+                                    </div>
+                                    <h3 class="mt-4 text-base font-bold text-primary">{c.name}</h3>
+                                    <div class="text-xs font-semibold text-accent mt-1">{c.post}</div>
+                                    <div class="mt-3 inline-block rounded-full bg-primary-soft px-3 py-1 text-[11px] font-semibold text-primary">প্রতীক: {c.symbol}</div>
+                                </div>
+                            ))}
+                        </div>
+                        <div class="rounded-2xl bg-primary p-6 text-primary-foreground shadow-card flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-display text-lg font-bold">নির্বাচনী সময়সূচি</h3>
+                                <ul class="mt-5 space-y-4">
+                                    {schedule.map((s, i) => (
+                                        <li key={i} class="flex items-start gap-3 border-b border-primary-foreground/15 pb-3 last:border-0">
+                                            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground text-xs font-bold">
+                                                {s.date.split(" ")[0]}
+                                            </div>
+                                            <div>
+                                                <div class="text-xs opacity-80">{s.date}, ২০২৬</div>
+                                                <div class="text-sm font-semibold">{s.event}</div>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div class="mt-5 rounded-xl bg-primary-foreground/10 p-4 text-center text-xs backdrop-blur-sm">
+                                অনলাইন ভোটিং শীঘ্রই চালু হচ্ছে
+                            </div>
+                        </div>
+                    </div>
+                </Section>
+            );
+        }
+
+        /* ---------------- GALLERY SECTION ---------------- */
+        function Gallery() {
+            const items = Array.from({ length: 8 }, (_, i) => i);
+            const [open, setOpen] = useState(null);
+            
+            const gradients = [
+                "from-primary to-primary/60",
+                "from-accent to-accent/60",
+                "from-primary/80 to-accent/60",
+                "from-primary to-primary/40",
+                "from-accent/80 to-primary/60",
+                "from-primary/70 to-primary/30",
+                "from-accent to-primary/70",
+                "from-primary to-accent/50",
+            ];
+
+            return (
+                <Section id="gallery" tinted={true}>
+                    <SectionHeader eyebrow="গ্যালারি" title="মুহূর্তগুলো, স্মৃতিতে চিরকাল" />
+                    <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+                        {items.map((i) => (
+                            <button
+                                key={i}
+                                onClick={() => setOpen(i)}
+                                class={`group relative aspect-square overflow-hidden rounded-xl bg-gradient-to-br ${gradients[i]} shadow-soft transition-transform duration-300 hover:scale-[1.02] cursor-pointer`}
+                            >
+                                <div class="absolute inset-0 grid place-items-center text-primary-foreground/80 font-display text-4xl font-bold">
+                                    ০{i + 1}
+                                </div>
+                                <div class="absolute inset-0 bg-primary/0 transition-colors duration-300 group-hover:bg-primary/30" />
+                            </button>
+                        ))}
+                    </div>
+                    
+                    {open !== null && (
+                        <div onClick={() => setOpen(null)} class="fixed inset-0 z-[60] grid place-items-center bg-primary/90 p-6 backdrop-blur animate-float-up">
+                            <button class="absolute right-6 top-6 grid h-10 w-10 place-items-center rounded-full bg-primary-foreground text-primary cursor-pointer transition-transform hover:scale-110">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
+                            <div class={`aspect-video w-full max-w-4xl rounded-2xl bg-gradient-to-br ${gradients[open]} grid place-items-center text-primary-foreground font-display text-4xl md:text-6xl font-bold shadow-2xl`}>
+                                ছবি ০{open + 1}
+                            </div>
+                        </div>
+                    )}
+                </Section>
+            );
+        }
+
+        /* ---------------- CONTACT SECTION ---------------- */
+        function Contact() {
+            return (
+                <Section id="contact">
+                    <SectionHeader eyebrow="যোগাযোগ" title="আপনার বার্তা আমাদের কাছে গুরুত্বপূর্ণ" description="আমরা যত দ্রুত সম্ভব আপনার সাথে যোগাযোগ করব।" />
+                    <div class="grid gap-8 lg:grid-cols-5">
+                        <div class="lg:col-span-2 space-y-4">
+                            {[
+                                { icon: "map-pin", label: "ঠিকানা", value: "১২৩, কেন্দ্রীয় সড়ক,\nধানমন্ডি, ঢাকা ১২০৫" },
+                                { icon: "phone", label: "ফোন", value: "+৮৮০ ১৭০০ ০০০০০০\n+৮৮০ ২ ৯৬০০০০০" },
+                                { icon: "mail", label: "ইমেইল", value: "info@banglasamiti.org\nsupport@banglasamiti.org" },
+                            ].map((c, i) => (
+                                <div key={i} class="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
+                                    <div class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+                                        <i data-lucide={c.icon} class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold uppercase tracking-wide text-accent">{c.label}</div>
+                                        <div class="mt-1 whitespace-pre-line text-sm text-foreground/85">{c.value}</div>
+                                    </div>
+                                </div>
+                            ))}
+                            <div class="overflow-hidden rounded-2xl border border-border bg-primary-soft aspect-video grid place-items-center text-primary transition-all duration-300 hover:border-primary/30">
+                                <div class="text-center text-sm">
+                                    <i data-lucide="map-pin" class="w-7 h-7 mx-auto mb-2 text-accent"></i>
+                                    গুগল ম্যাপ এখানে প্রদর্শিত হবে
+                                </div>
+                            </div>
+                        </div>
+                        <form
+                            onSubmit={(e) => { e.preventDefault(); }}
+                            class="lg:col-span-3 rounded-2xl border border-border bg-card p-6 shadow-soft md:p-8 space-y-5"
+                        >
+                            <div class="grid gap-5 md:grid-cols-2">
+                                <Field label="আপনার নাম" placeholder="যেমন: রহিম উদ্দিন" />
+                                <Field label="ইমেইল" type="email" placeholder="example@email.com" />
+                            </div>
+                            <div class="grid gap-5 md:grid-cols-2">
+                                <Field label="ফোন নম্বর" placeholder="+৮৮০ ১৭০০ ০০০০০০" />
+                                <Field label="বিষয়" placeholder="বার্তার বিষয়" />
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block text-sm font-semibold text-primary">আপনার বার্তা</label>
+                                <textarea rows={5} placeholder="এখানে লিখুন..." class="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                            </div>
+                            <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:bg-primary/90 hover:scale-[1.01] md:w-auto cursor-pointer shadow-md">
+                                বার্তা পাঠান <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </Section>
+            );
+        }
+
+        function Field({ label, type = "text", placeholder }) {
+            return (
+                <div>
+                    <label class="mb-1.5 block text-sm font-semibold text-primary">{label}</label>
+                    <input type={type} placeholder={placeholder} class="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                </div>
+            );
+        }
+
+        /* ---------------- FOOTER COMPONENT ---------------- */
+        function Footer() {
+            return (
+                <footer class="bg-primary text-primary-foreground/80 mt-16 py-12 px-4 border-t border-primary-foreground/10">
+                    <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-8 text-center md:text-left">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-center md:justify-start gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-primary-foreground text-primary grid place-items-center font-display font-black">ব</div>
+                                <span class="font-display font-bold text-base text-primary-foreground tracking-tight">বাংলা সমিতি</span>
+                            </div>
+                            <p class="text-xs text-primary-foreground/60 max-w-sm leading-relaxed">ঐক্য ও প্রগতির পথে সদস্যদের মাঝে বন্ধন দৃঢ় করতে ডিজিটাল স্বয়ংক্রিয় সেবা পোর্টাল।</p>
+                        </div>
+                        <div class="flex justify-center md:justify-start gap-12 text-xs">
+                            <div class="space-y-2">
+                                <h4 class="font-bold text-primary-foreground text-sm">লিংক</h4>
+                                <div class="flex flex-col gap-1.5">
+                                    <a href="#home" class="hover:text-accent">হোম</a>
+                                    <a href="#features" class="hover:text-accent">বৈশিষ্ট্য</a>
+                                    <a href="#notices" class="hover:text-accent">নোটিশ</a>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <h4 class="font-bold text-primary-foreground text-sm">আইনি</h4>
+                                <div class="flex flex-col gap-1.5">
+                                    <a href="#" class="hover:text-accent">প্রাইভেসি পলিসি</a>
+                                    <a href="#" class="hover:text-accent">ব্যবহারের শর্তাবলী</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-3 text-center md:text-right">
+                            <div class="text-xs font-semibold text-accent">কানেক্টেড থাকুন</div>
+                            <div class="flex justify-center md:justify-end gap-3">
+                                <a href="#" class="w-8 h-8 rounded-full bg-primary-foreground/10 grid place-items-center hover:bg-accent transition-colors"><i data-lucide="facebook" class="w-4 h-4 text-primary-foreground"></i></a>
+                                <a href="#" class="w-8 h-8 rounded-full bg-primary-foreground/10 grid place-items-center hover:bg-accent transition-colors"><i data-lucide="twitter" class="w-4 h-4 text-primary-foreground"></i></a>
+                                <a href="#" class="w-8 h-8 rounded-full bg-primary-foreground/10 grid place-items-center hover:bg-accent transition-colors"><i data-lucide="linkedin" class="w-4 h-4 text-primary-foreground"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="max-w-7xl mx-auto text-center border-t border-primary-foreground/10 mt-8 pt-6 text-[11px] text-primary-foreground/40">
+                        &copy; ২০২৬ বাংলা সমিতি। সর্বস্বত্ব সংরক্ষিত। ডিজাইন ও ডেভেলপমেন্ট লভেবল টিম।
+                    </div>
+                </footer>
+            );
+        }
+
+        /* ---------------- CORE ENGINE ---------------- */
+        function App() {
+            // Re-render lifecycle connector for dynamic icons orchestration
+            useEffect(() => {
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+            });
+
+            return (
+                <div class="min-h-screen flex flex-col justify-between">
+                    <Navbar />
+                    <main class="flex-1">
+                        <Hero />
+                        <Features />
+                        <Notices />
+                        <Alumni /> {/* <-- নোটিশের ঠিক নিচে নতুন সেকশনটি যুক্ত হলো */}
+                        <Election />
+                        <Gallery />
+                        <Contact />
+                    </main>
+                    <Footer />
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
+
+

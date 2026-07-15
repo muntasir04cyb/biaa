@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeStream Blood Bank — Donor Registry</title>
+<meta name="description" content="Secure donor registry and blood component dashboard.">
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<!-- Google Fonts: Space Grotesk (display) + Inter (body/data) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+<!-- jsPDF + AutoTable for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          crimson: {
+            50:  '#fdf2f3',
+            100: '#fbe3e5',
+            200: '#f5c1c6',
+            300: '#ea919b',
+            400: '#dc5c6c',
+            500: '#c4223a',
+            600: '#a5162c',
+            700: '#8a1226',
+            800: '#6f1121',
+            900: '#5c111f',
+            950: '#33070f',
+          },
+          char: {
+            50:  '#f4f4f5',
+            100: '#e3e3e5',
+            200: '#c3c3c8',
+            300: '#98989f',
+            400: '#6b6b73',
+            500: '#48484f',
+            600: '#333338',
+            700: '#242428',
+            800: '#18181b',
+            850: '#141416',
+            900: '#0e0e10',
+            950: '#08080a',
+          }
+        },
+        fontFamily: {
+          display: ['"Space Grotesk"', 'sans-serif'],
+          body: ['"Inter"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: #f8f9fa;
+    font-family: 'Inter', sans-serif;
+    color: #1a1a1a;
+  }
+  .font-display { font-family: 'Space Grotesk', sans-serif; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+  .texture-bg {
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(196,34,58,0.04) 0%, transparent 45%),
+      radial-gradient(circle at 85% 0%, rgba(196,34,58,0.03) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #f0f0f0; }
+  ::-webkit-scrollbar-thumb { background: #d0d0d0; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: #c4223a; }
+
+  .drop-marker {
+    width: 10px; height: 10px;
+    background: #c4223a;
+    transform: rotate(45deg);
+    border-radius: 0 50% 50% 50%;
+    display: inline-block;
+    box-shadow: 0 0 10px rgba(196,34,58,0.7);
+  }
+
+  .fade-in {
+    animation: fadeIn 0.6s ease forwards;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .gate-shake {
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  .stat-card {
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .stat-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(196,34,58,0.55);
+    box-shadow: 0 12px 40px -12px rgba(196,34,58,0.35);
+  }
+
+  .row-hover:hover {
+    background-color: rgba(196,34,58,0.03);
+  }
+
+  select, input {
+    color-scheme: light;
+  }
+
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid #c4223a;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  .badge-pulse {
+    box-shadow: 0 0 0 0 rgba(196,34,58,0.6);
+    animation: pulse 2.4s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(196,34,58,0.45); }
+    70% { box-shadow: 0 0 0 8px rgba(196,34,58,0); }
+    100% { box-shadow: 0 0 0 0 rgba(196,34,58,0); }
+  }
+</style>
+</head>
+
+<body class="text-char-100 antialiased">
+
+<!-- PASSWORD PROTECTION GATE -->
+<div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-white texture-bg px-4">
+  <div class="w-full max-w-sm">
+    <div class="flex flex-col items-center mb-8 fade-in">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="drop-marker"></span>
+        <span class="font-display font-semibold text-2xl tracking-tight text-char-900">LifeStream</span>
+      </div>
+      <p class="text-char-600 text-sm font-body">Donor Registry &amp; Blood Bank Console</p>
+    </div>
+
+    <div id="gateCard" class="fade-in bg-white border border-red-200 rounded-2xl p-8 shadow-xl backdrop-blur-sm" style="animation-delay:0.1s; opacity:0;">
+      <div class="flex items-center justify-center w-12 h-12 rounded-full bg-red-50 border border-red-200 mx-auto mb-5">
+        <i class="fa-solid fa-lock text-crimson-600"></i>
+      </div>
+      <h1 class="text-center font-display text-lg font-semibold text-char-900 mb-1">Enter Dashboard Password</h1>
+      <p class="text-center text-char-600 text-xs mb-6">Authorized personnel only</p>
+
+      <form id="gateForm" autocomplete="off">
+        <label for="pwInput" class="sr-only">Password</label>
+        <div class="relative mb-4">
+          <i class="fa-solid fa-key absolute left-3 top-1/2 -translate-y-1/2 text-char-500 text-sm"></i>
+          <input
+            id="pwInput"
+            type="password"
+            placeholder="••••••••"
+            class="w-full bg-gray-50 border border-red-200 rounded-lg py-2.5 pl-10 pr-10 text-sm text-char-900 placeholder-char-500 focus:border-crimson-500 focus:ring-1 focus:ring-crimson-500 outline-none transition"
+          />
+          <button type="button" id="togglePw" tabindex="-1" class="absolute right-3 top-1/2 -translate-y-1/2 text-char-500 hover:text-char-800 text-sm">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+
+        <p id="gateError" class="hidden text-crimson-600 text-xs mb-4 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-exclamation"></i> Incorrect password. Please try again.
+        </p>
+
+        <button type="submit" class="w-full bg-crimson-600 hover:bg-crimson-500 text-white font-medium text-sm py-2.5 rounded-lg transition flex items-center justify-center gap-2 shadow-lg shadow-crimson-950/10">
+          Unlock Dashboard <i class="fa-solid fa-arrow-right-long text-xs"></i>
+        </button>
+      </form>
+      <a href="index.html" class="block w-full mt-3 text-center text-xs text-char-600 hover:text-char-800 transition py-2 px-3 rounded-lg border border-char-200 hover:bg-char-50 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-arrow-left"></i> Back to Home
+      </a>
+    </div>
+
+    <p class="text-center text-char-500 text-[11px] mt-6 font-mono">READ-ONLY REGISTRY · EDIT donor.json MANUALLY</p>
+  </div>
+</div>
+
+<!-- MAIN APP (hidden until authenticated) -->
+<div id="appRoot" class="hidden opacity-0 transition-opacity duration-700">
+
+  <!-- Top nav -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-red-100">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="drop-marker"></span>
+        <span class="font-display font-semibold text-lg text-char-900 tracking-tight">LifeStream</span>
+        <span class="hidden sm:inline text-char-600 text-xs font-mono ml-1 border-l border-red-200 pl-2.5">DONOR REGISTRY</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="hidden md:flex items-center gap-1.5 text-xs text-char-600">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 badge-pulse"></span> Live Database
+        </span>
+        <a href="index.html" class="text-xs text-char-600 hover:text-crimson-600 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-house"></i> <span class="hidden sm:inline">Home</span>
+        </a>
+        <button onclick="logout()" class="text-xs text-char-600 hover:text-crimson-600 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> <span class="hidden sm:inline">Lock Session</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION BANNER -->
+  <section class="relative texture-bg border-b border-red-100 overflow-hidden bg-gradient-to-b from-red-50 to-white">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 pt-14 pb-16">
+      <div class="max-w-2xl fade-in">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-widest text-crimson-600 bg-red-100 border border-red-200 px-3 py-1 rounded-full mb-5">
+          <i class="fa-solid fa-droplet"></i> Component Reference Panel
+        </span>
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold text-char-900 leading-tight mb-3">
+          What flows through <span class="text-crimson-600">every</span> donation.
+        </h1>
+        <p class="text-char-700 text-sm sm:text-base leading-relaxed">
+          Four components, one lifeline. Reference ranges below reflect standard adult clinical baselines used during donor screening.
+        </p>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+
+        <div class="stat-card fade-in bg-white border border-red-200 rounded-xl p-5" style="animation-delay:.05s;opacity:0;">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-10 h-10 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center">
+              <i class="fa-solid fa-circle-dot text-crimson-600"></i>
+            </div>
+            <span class="font-mono text-[10px] text-char-600">RBC</span>
+          </div>
+          <h3 class="font-display text-char-900 font-semibold text-sm mb-1">Red Blood Cells</h3>
+          <p class="text-2xl font-display font-semibold text-crimson-600 mb-1">4.5–5.9<span class="text-xs text-char-600 font-body ml-1">M/µL</span></p>
+          <p class="text-char-600 text-xs leading-relaxed">Carry oxygen from lungs to tissue and return CO₂ for exhalation.</p>
+        </div>
+
+        <div class="stat-card fade-in bg-white border border-red-200 rounded-xl p-5" style="animation-delay:.12s;opacity:0;">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-10 h-10 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center">
+              <i class="fa-solid fa-wave-square text-crimson-600"></i>
+            </div>
+            <span class="font-mono text-[10px] text-char-600">HGB</span>
+          </div>
+          <h3 class="font-display text-char-900 font-semibold text-sm mb-1">Hemoglobin</h3>
+          <p class="text-2xl font-display font-semibold text-crimson-600 mb-1">13.5–17.5<span class="text-xs text-char-600 font-body ml-1">g/dL</span></p>
+          <p class="text-char-600 text-xs leading-relaxed">Iron-rich protein in RBCs responsible for binding oxygen molecules.</p>
+        </div>
+
+        <div class="stat-card fade-in bg-white border border-red-200 rounded-xl p-5" style="animation-delay:.19s;opacity:0;">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-10 h-10 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center">
+              <i class="fa-solid fa-shield-halved text-crimson-600"></i>
+            </div>
+            <span class="font-mono text-[10px] text-char-600">PLT</span>
+          </div>
+          <h3 class="font-display text-char-900 font-semibold text-sm mb-1">Platelets</h3>
+          <p class="text-2xl font-display font-semibold text-crimson-600 mb-1">150–450<span class="text-xs text-char-600 font-body ml-1">K/µL</span></p>
+          <p class="text-char-600 text-xs leading-relaxed">Small cell fragments that clump to stop bleeding at injury sites.</p>
+        </div>
+
+        <div class="stat-card fade-in bg-white border border-red-200 rounded-xl p-5" style="animation-delay:.26s;opacity:0;">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-10 h-10 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center">
+              <i class="fa-solid fa-flask text-crimson-600"></i>
+            </div>
+            <span class="font-mono text-[10px] text-char-600">PLS</span>
+          </div>
+          <h3 class="font-display text-char-900 font-semibold text-sm mb-1">Plasma</h3>
+          <p class="text-2xl font-display font-semibold text-crimson-600 mb-1">55<span class="text-xs text-char-600 font-body ml-1">% of blood vol.</span></p>
+          <p class="text-char-600 text-xs leading-relaxed">Straw-colored liquid carrying proteins, nutrients, and hormones.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTER & SEARCH DASHBOARD -->
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 pt-10">
+    <div class="flex items-center gap-2 mb-5">
+      <h2 class="font-display text-char-900 font-semibold text-lg">Donor Directory</h2>
+      <span id="resultCount" class="text-xs font-mono text-crimson-600 bg-red-100 border border-red-200 px-2 py-0.5 rounded-full"></span>
+    </div>
+
+    <div class="bg-white border border-red-100 rounded-xl p-5 mb-6 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+
+        <div>
+          <label for="filterBloodGroup" class="block text-[11px] font-mono uppercase tracking-wide text-char-600 mb-1.5">Blood Group</label>
+          <select id="filterBloodGroup" class="w-full bg-gray-50 border border-red-200 rounded-lg py-2.5 px-3 text-sm text-char-900 focus:border-crimson-500 focus:ring-1 focus:ring-crimson-500 outline-none">
+            <option value="">All Groups</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterGender" class="block text-[11px] font-mono uppercase tracking-wide text-char-600 mb-1.5">Gender</label>
+          <select id="filterGender" class="w-full bg-gray-50 border border-red-200 rounded-lg py-2.5 px-3 text-sm text-char-900 focus:border-crimson-500 focus:ring-1 focus:ring-crimson-500 outline-none">
+            <option value="">All Genders</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterLocation" class="block text-[11px] font-mono uppercase tracking-wide text-char-600 mb-1.5">Location</label>
+          <select id="filterLocation" class="w-full bg-gray-50 border border-red-200 rounded-lg py-2.5 px-3 text-sm text-char-900 focus:border-crimson-500 focus:ring-1 focus:ring-crimson-500 outline-none">
+            <option value="">All Locations</option>
+          </select>
+        </div>
+
+        <div class="flex items-end gap-2">
+          <button id="clearFilters" class="flex-1 bg-gray-100 hover:bg-gray-200 border border-red-200 text-char-700 text-sm font-medium py-2.5 rounded-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-rotate-left text-xs"></i> Reset
+          </button>
+          <button id="downloadPdfBtn" class="flex-1 bg-crimson-600 hover:bg-crimson-500 text-white text-sm font-medium py-2.5 rounded-lg transition flex items-center justify-center gap-2 shadow-lg shadow-crimson-950/10">
+            <i class="fa-solid fa-file-arrow-down"></i> PDF
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA TABLE / LIST DISPLAY -->
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 pb-16">
+    <div class="bg-white border border-red-100 rounded-xl overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-50 border-b border-red-100 text-left">
+              <th class="px-5 py-3.5 font-mono text-[11px] uppercase tracking-wide text-char-700 font-medium">Name</th>
+              <th class="px-5 py-3.5 font-mono text-[11px] uppercase tracking-wide text-char-700 font-medium">Donor ID</th>
+              <th class="px-5 py-3.5 font-mono text-[11px] uppercase tracking-wide text-char-700 font-medium">Blood Group</th>
+              <th class="px-5 py-3.5 font-mono text-[11px] uppercase tracking-wide text-char-700 font-medium">Batch</th>
+              <th class="px-5 py-3.5 font-mono text-[11px] uppercase tracking-wide text-char-700 font-medium">Phone</th>
+              <th class="px-5 py-3.5 font-mono text-[11px] uppercase tracking-wide text-char-700 font-medium">Email</th>
+              <th class="px-5 py-3.5 font-mono text-[11px] uppercase tracking-wide text-char-700 font-medium">Location</th>
+            </tr>
+          </thead>
+          <tbody id="donorTableBody" class="divide-y divide-red-100"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="hidden text-center py-14 px-5">
+        <i class="fa-solid fa-magnifying-glass text-char-400 text-2xl mb-3"></i>
+        <p class="text-char-600 text-sm">No donors match these filters.</p>
+        <p class="text-char-500 text-xs mt-1">Try resetting or adjusting your search criteria.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-gray-50 border-t border-red-100">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-12 grid grid-cols-1 sm:grid-cols-3 gap-8">
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="drop-marker"></span>
+          <span class="font-display font-semibold text-char-900">LifeStream</span>
+        </div>
+        <p class="text-char-600 text-xs leading-relaxed">A secure, centralized donor registry supporting emergency and scheduled blood supply coordination.</p>
+      </div>
+
+      <div>
+        <h4 class="font-mono text-[11px] uppercase tracking-wide text-char-700 mb-3">Contact</h4>
+        <ul class="space-y-2 text-sm text-char-700">
+          <li class="flex items-center gap-2"><i class="fa-solid fa-envelope text-crimson-600 w-4"></i> contact@lifestreamblood.org</li>
+          <li class="flex items-center gap-2"><i class="fa-solid fa-phone text-crimson-600 w-4"></i> +1 (555) 010-2938</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-location-dot text-crimson-600 w-4 mt-0.5"></i> 214 Harborview Ave, Suite 5, Springfield</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-mono text-[11px] uppercase tracking-wide text-char-700 mb-3">Hours</h4>
+        <ul class="space-y-1.5 text-sm text-char-700">
+          <li>Mon – Fri: 8:00 AM – 7:00 PM</li>
+          <li>Sat: 9:00 AM – 3:00 PM</li>
+          <li>Emergency line: 24/7</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-red-100 py-5">
+      <p class="text-center text-char-600 text-xs font-mono">© <span id="year"></span> LifeStream Blood Bank. All rights reserved.</p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const ACCESS_PASSWORD = "Admin123";
+let donors = [];
+
+// Load donors from donor.json only
+async function loadDonors() {
+  return new Promise((resolve) => {
+    fetch('donor.json')
+      .then(response => response.json())
+      .then(data => {
+        donors = data.donors || [];
+        console.log('✓ Donors loaded from donor.json');
+        resolve();
+      })
+      .catch(error => {
+        console.error('Error loading donor.json:', error);
+        resolve();
+      });
+  });
+}
+
+loadDonors();
+
+// Auth Gate
+const authGate = document.getElementById('authGate');
+const gateForm = document.getElementById('gateForm');
+const gateCard = document.getElementById('gateCard');
+const gateError = document.getElementById('gateError');
+const pwInput = document.getElementById('pwInput');
+const togglePw = document.getElementById('togglePw');
+const appRoot = document.getElementById('appRoot');
+
+requestAnimationFrame(() => { gateCard.style.opacity = '1'; });
+
+togglePw.addEventListener('click', () => {
+  const isPw = pwInput.type === 'password';
+  pwInput.type = isPw ? 'text' : 'password';
+  togglePw.innerHTML = isPw ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+});
+
+gateForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (pwInput.value === ACCESS_PASSWORD) {
+    unlockDashboard();
+  } else {
+    gateError.classList.remove('hidden');
+    gateCard.classList.add('gate-shake');
+    pwInput.value = '';
+    pwInput.focus();
+    setTimeout(() => gateCard.classList.remove('gate-shake'), 400);
+  }
+});
+
+function unlockDashboard() {
+  authGate.style.opacity = '0';
+  setTimeout(async () => {
+    authGate.classList.add('hidden');
+    appRoot.classList.remove('hidden');
+    appRoot.style.opacity = '1';
+    await loadDonors();
+    initDashboard();
+  }, 500);
+}
+
+function logout() {
+  appRoot.style.opacity = '0';
+  setTimeout(() => {
+    appRoot.classList.add('hidden');
+    authGate.classList.remove('hidden');
+    authGate.style.opacity = '1';
+    pwInput.value = '';
+    gateError.classList.add('hidden');
+  }, 400);
+}
+
+// Dashboard
+let dashboardInitialized = false;
+
+function initDashboard() {
+  if (dashboardInitialized) return;
+  dashboardInitialized = true;
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const bloodGroupSelect = document.getElementById('filterBloodGroup');
+  const genderSelect = document.getElementById('filterGender');
+  const locationSelect = document.getElementById('filterLocation');
+  const tableBody = document.getElementById('donorTableBody');
+  const emptyState = document.getElementById('emptyState');
+  const resultCount = document.getElementById('resultCount');
+
+  // Populate filters
+  const bloodGroups = [...new Set(donors.map(d => d.bloodGroup))].sort();
+  const genders = [...new Set(donors.map(d => d.gender))].sort();
+  const locations = [...new Set(donors.map(d => d.location))].sort();
+
+  bloodGroups.forEach(bg => {
+    const opt = document.createElement('option');
+    opt.value = bg; opt.textContent = bg;
+    bloodGroupSelect.appendChild(opt);
+  });
+  genders.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g; opt.textContent = g;
+    genderSelect.appendChild(opt);
+  });
+  locations.forEach(loc => {
+    const opt = document.createElement('option');
+    opt.value = loc; opt.textContent = loc;
+    locationSelect.appendChild(opt);
+  });
+
+  function getFilteredDonors() {
+    const bg = bloodGroupSelect.value;
+    const gen = genderSelect.value;
+    const loc = locationSelect.value;
+
+    return donors.filter(d => {
+      const matchBG = bg ? d.bloodGroup === bg : true;
+      const matchGen = gen ? d.gender === gen : true;
+      const matchLoc = loc ? d.location === loc : true;
+      return matchBG && matchGen && matchLoc;
+    });
+  }
+
+  function renderTable() {
+    const filtered = getFilteredDonors();
+    tableBody.innerHTML = '';
+    resultCount.textContent = `${filtered.length} donor${filtered.length === 1 ? '' : 's'}`;
+
+    if (filtered.length === 0) {
+      emptyState.classList.remove('hidden');
+      return;
+    }
+    emptyState.classList.add('hidden');
+
+    filtered.forEach((d) => {
+      const tr = document.createElement('tr');
+      tr.className = 'row-hover transition-colors';
+      tr.innerHTML = `
+        <td class="px-5 py-3.5 font-medium text-char-900 whitespace-nowrap">${escapeHtml(d.name)}</td>
+        <td class="px-5 py-3.5 font-mono text-xs text-char-600 whitespace-nowrap">${escapeHtml(d.id)}</td>
+        <td class="px-5 py-3.5 whitespace-nowrap">
+          <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2 py-1 rounded-md bg-red-100 border border-red-200 text-crimson-600 text-xs font-mono font-semibold">${escapeHtml(d.bloodGroup)}</span>
+        </td>
+        <td class="px-5 py-3.5 text-char-700 whitespace-nowrap">Batch ${d.batch}</td>
+        <td class="px-5 py-3.5 text-char-700 whitespace-nowrap font-mono text-xs">${escapeHtml(d.phone)}</td>
+        <td class="px-5 py-3.5 text-char-700 whitespace-nowrap">${escapeHtml(d.email)}</td>
+        <td class="px-5 py-3.5 text-char-700 whitespace-nowrap">${escapeHtml(d.location)}</td>
+      `;
+      tableBody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  [bloodGroupSelect, genderSelect, locationSelect].forEach(el => {
+    el.addEventListener('change', renderTable);
+  });
+
+  document.getElementById('clearFilters').addEventListener('click', () => {
+    bloodGroupSelect.value = '';
+    genderSelect.value = '';
+    locationSelect.value = '';
+    renderTable();
+  });
+
+  document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+    exportToPdf(getFilteredDonors());
+  });
+
+  function exportToPdf(data) {
+    if (data.length === 0) {
+      alert('No donor records to export.');
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+
+    doc.setFillColor(248, 249, 250);
+    doc.rect(0, 0, doc.internal.pageSize.getWidth(), 60, 'F');
+    doc.setTextColor(196, 34, 58);
+    doc.setFontSize(16);
+    doc.text('LifeStream Blood Bank — Donor Registry', 40, 32);
+    doc.setTextColor(120, 120, 125);
+    doc.setFontSize(9);
+    const dateStr = new Date().toLocaleString();
+    doc.text(`Generated: ${dateStr}    |    Records: ${data.length}`, 40, 48);
+
+    const rows = data.map(d => [
+      d.name, d.id, d.bloodGroup, `Batch ${d.batch}`, d.phone, d.email, d.location
+    ]);
+
+    doc.autoTable({
+      head: [['Name', 'Donor ID', 'Blood Group', 'Batch', 'Phone', 'Email', 'Location']],
+      body: rows,
+      startY: 75,
+      theme: 'grid',
+      styles: { fontSize: 9, cellPadding: 6, textColor: [26, 26, 26] },
+      headStyles: { fillColor: [248, 249, 250], textColor: [196, 34, 58], fontStyle: 'bold', fontSize: 9 },
+      alternateRowStyles: { fillColor: [255, 250, 251] },
+      columnStyles: {
+        0: { cellWidth: 100 },
+        1: { cellWidth: 65 },
+        2: { cellWidth: 60 },
+        3: { cellWidth: 55 },
+        4: { cellWidth: 95 },
+        5: { cellWidth: 150 },
+        6: { cellWidth: 80 }
+      },
+      margin: { left: 40, right: 40 }
+    });
+
+    doc.save(`LifeStream_Donor_List_${Date.now()}.pdf`);
+  }
+
+  renderTable();
+}
+</script>
+
+</body>
+</html>

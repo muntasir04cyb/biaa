@@ -1,0 +1,13 @@
+{
+  "donors": [
+    { "name": "Ariana Mercer",    "id": "DNR-1042", "bloodGroup": "O+",  "gender": "Female", "batch": 3,  "phone": "+1 555-201-3387", "email": "ariana.mercer@mail.com", "location": "Springfield" },
+    { "name": "Kobe Alvarado",    "id": "DNR-1088", "bloodGroup": "A-",  "gender": "Male",   "batch": 7,  "phone": "+1 555-334-8821", "email": "kobe.alvarado@mail.com", "location": "Riverdale" },
+    { "name": "Priya Natarajan",  "id": "DNR-1103", "bloodGroup": "B+",  "gender": "Female", "batch": 1,  "phone": "+1 555-772-4410", "email": "priya.natarajan@mail.com", "location": "Fairview" },
+    { "name": "Desmond Cole",     "id": "DNR-1157", "bloodGroup": "AB+", "gender": "Male",   "batch": 13, "phone": "+1 555-908-2264", "email": "desmond.cole@mail.com", "location": "Springfield" },
+    { "name": "Yuki Tanaka",      "id": "DNR-1176", "bloodGroup": "O-",  "gender": "Female", "batch": 5,  "phone": "+1 555-441-7739", "email": "yuki.tanaka@mail.com", "location": "Harborview" },
+    { "name": "Malik Johnson",    "id": "DNR-1209", "bloodGroup": "A+",  "gender": "Male",   "batch": 9,  "phone": "+1 555-663-1120", "email": "malik.johnson@mail.com", "location": "Riverdale" },
+    { "name": "Elena Voss",       "id": "DNR-1234", "bloodGroup": "AB-", "gender": "Female", "batch": 2,  "phone": "+1 555-820-5567", "email": "elena.voss@mail.com", "location": "Fairview" },
+    { "name": "Samuel Whitfield", "id": "DNR-1261", "bloodGroup": "B-",  "gender": "Male",   "batch": 11, "phone": "+1 555-119-6603", "email": "samuel.whitfield@mail.com", "location": "Harborview" },
+    { "name": "Nadia Farouk",     "id": "DNR-1288", "bloodGroup": "O+",  "gender": "Female", "batch": 6,  "phone": "+1 555-274-9958", "email": "nadia.farouk@mail.com", "location": "Springfield" }
+  ]
+}
